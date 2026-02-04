@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Семейное Древо</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-title">
+                <i class="fas fa-tree"></i> Семейное Древо
+            </div>
+            <div class="controls">
+                <input type="text" id="search" placeholder="Поиск...">
+                <button id="zoom-in" title="Увеличить"><i class="fas fa-plus"></i></button>
+                <button id="zoom-out" title="Уменьшить"><i class="fas fa-minus"></i></button>
+                <button id="reset-view" title="Сброс"><i class="fas fa-compress-arrows-alt"></i></button>
+            </div>
+        </header>
+        
+        <main>
+            <div class="tree-wrapper">
+                <div id="family-tree">
+                    <svg id="svg-layer"></svg>
+                    <!-- Карточки -->
+                </div>
+            </div>
+            
+            <div id="info-panel">
+                <button id="close-info"><i class="fas fa-times"></i></button>
+                <div class="info-content"></div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
