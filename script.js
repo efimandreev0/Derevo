@@ -623,33 +623,84 @@ function createCircle(svg, cx, cy, relatedIds = []) {
 function setupInteractions() {
     const wrap = document.querySelector('.tree-wrapper');
     const tree = document.getElementById('family-tree');
-    
+
     const updateTransform = () => {
+        if (state.scale < 0.1) state.scale = 0.1;
+        if (state.scale > 3) state.scale = 3;
         tree.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
     };
-    
+
     document.getElementById('zoom-in').onclick = () => { state.scale *= 1.1; updateTransform(); };
     document.getElementById('zoom-out').onclick = () => { state.scale /= 1.1; updateTransform(); };
-    document.getElementById('reset-view').onclick = () => { state.scale=0.8; state.x=50; state.y=50; updateTransform(); };
-    
+    document.getElementById('reset-view').onclick = () => { 
+        state.scale = 0.8; 
+        state.x = 50; 
+        state.y = 50; 
+        updateTransform(); 
+    };
+
     wrap.onmousedown = e => {
         state.isDragging = true;
         state.startX = e.clientX - state.x;
         state.startY = e.clientY - state.y;
         wrap.style.cursor = 'grabbing';
     };
-    window.onmouseup = () => {
+    
+    window.addEventListener('mouseup', () => {
         state.isDragging = false;
         wrap.style.cursor = 'grab';
-    };
-    window.onmousemove = e => {
+    });
+
+    window.addEventListener('mousemove', e => {
         if (!state.isDragging) return;
         e.preventDefault();
         state.x = e.clientX - state.startX;
         state.y = e.clientY - state.startY;
         updateTransform();
-    };
-    
+    });
+
+    let initialPinchDistance = null;
+    let initialScale = null;
+
+    wrap.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+            state.isDragging = true;
+            state.startX = e.touches[0].clientX - state.x;
+            state.startY = e.touches[0].clientY - state.y;
+        } else if (e.touches.length === 2) {
+            state.isDragging = false;
+            initialPinchDistance = getDistance(e.touches);
+            initialScale = state.scale;
+        }
+    }, { passive: false });
+
+    wrap.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+
+        if (e.touches.length === 1 && state.isDragging) {
+            state.x = e.touches[0].clientX - state.startX;
+            state.y = e.touches[0].clientY - state.startY;
+            updateTransform();
+        } else if (e.touches.length === 2 && initialPinchDistance) {
+            const currentDistance = getDistance(e.touches);
+            const scaleFactor = currentDistance / initialPinchDistance;
+            state.scale = initialScale * scaleFactor;
+            updateTransform();
+        }
+    }, { passive: false });
+
+    wrap.addEventListener('touchend', () => {
+        state.isDragging = false;
+        initialPinchDistance = null;
+    });
+
+    function getDistance(touches) {
+        return Math.hypot(
+            touches[0].clientX - touches[1].clientX,
+            touches[0].clientY - touches[1].clientY
+        );
+    }
+
     document.getElementById('search').oninput = (e) => {
         const val = e.target.value.toLowerCase();
         document.querySelectorAll('.person').forEach(el => {
@@ -659,7 +710,7 @@ function setupInteractions() {
             el.style.transform = match ? 'scale(1)' : 'scale(0.9)';
         });
     };
-    
+
     state.x = 50; state.y = 50;
     updateTransform();
 }

@@ -20,7 +20,19 @@
                 <button id="reset-view" title="Сброс"><i class="fas fa-compress-arrows-alt"></i></button>
             </div>
         </header>
-        
+        <!-- Плавающие кнопки для мобилок -->
+		<div class="mobile-controls" style="display: none;">
+			<button onclick="document.getElementById('zoom-in').click()"><i class="fas fa-plus"></i></button>
+			<button onclick="document.getElementById('zoom-out').click()"><i class="fas fa-minus"></i></button>
+			<button onclick="document.getElementById('reset-view').click()"><i class="fas fa-compress-arrows-alt"></i></button>
+		</div>
+
+		<script>
+			// Простой скрипт, чтобы показать эти кнопки только на мобильных
+			if (window.innerWidth <= 768) {
+				document.querySelector('.mobile-controls').style.display = 'flex';
+			}
+		</script>
         <main>
             <div class="tree-wrapper">
                 <div id="family-tree">
